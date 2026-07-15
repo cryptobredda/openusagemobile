@@ -1,0 +1,58 @@
+{
+  "schema": "openusage.limits.v1",
+  "generatedAt": "2026-07-14T12:00:00.000Z",
+  "providers": {
+    "codex": {
+      "displayName": "Codex",
+      "plan": "Plus",
+      "fetchedAt": "2026-07-14T11:59:30.000Z",
+      "expiresAt": "2026-07-14T12:04:30.000Z",
+      "stale": false,
+      "resources": {
+        "session": {
+          "kind": "consumption",
+          "unit": "percent",
+          "used": 42,
+          "limit": 100,
+          "remaining": 58,
+          "utilization": 0.42,
+          "resetsAt": "2026-07-14T16:00:00.000Z",
+          "windowSeconds": 18000
+        },
+        "credits": {
+          "kind": "balance",
+          "unit": "credits",
+          "available": 821
+        },
+        "rateLimitResets": {
+          "kind": "balance",
+          "unit": "resets",
+          "available": 2,
+          "expiresAt": [
+            "2026-07-20T12:00:00.000Z",
+            "2026-07-27T12:00:00.000Z"
+          ]
+        }
+      }
+    },
+    "future-provider": {
+      "displayName": "Future Provider",
+      "fetchedAt": "2026-07-14T11:59:00.000Z",
+      "expiresAt": "2026-07-14T12:04:00.000Z",
+      "stale": false,
+      "resources": {
+        "customWindow": {
+          "kind": "consumption",
+          "unit": "widgets",
+          "used": 3
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "providerId": "zai",
+      "message": "Last refresh failed; the last good snapshot is still available."
+    }
+  ]
+}

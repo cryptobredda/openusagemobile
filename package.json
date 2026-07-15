@@ -1,0 +1,13 @@
+{
+  "name": "pulsequota-projects",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal mobile and Wayland usage clients derived from OpenUsage",
+  "scripts": {
+    "contract:check": "node scripts/validate-contract.mjs",
+    "check:mobile": "npm --prefix mobile run check",
+    "check:wayland": "npm --prefix wayland run check",
+    "verify": "npm run contract:check && npm run check:mobile && npm run check:wayland"
+  },
+  "license": "MIT"
+}

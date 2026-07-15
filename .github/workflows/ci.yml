@@ -1,32 +1,64 @@
 name: CI
 
 on:
-  # The Swift edition ships from `main`. The frozen Tauri edition is preserved on `tauri-legacy`.
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    name: Build and Test
-    # Builds against the macOS 26 SDK with the package's macOS 15 deployment target (Package.swift
-    # .macOS(.v15)), so this compiles the whole codebase — including the `if #available(macOS 26, *)`
-    # Liquid Glass branches — for the macOS 15 floor. That is the floor's compile guarantee: a binary
-    # built here reports minos 15.0. We do NOT add a macos-15 runner leg — back-deployment compiles
-    # against the newest SDK, and a stock macos-15 runner ships Swift 6.1 without the macOS 26 SDK, so
-    # it cannot build this package. Runtime verification on Sequoia is a manual smoke pass.
-    runs-on: macos-26
+  contract:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          persist-credentials: false
+          node-version: 24
+      - run: npm run contract:check
 
-      - name: Build
-        run: swift build
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx --yes expo-doctor@1.20.0
+      - run: npm run check
+      - run: npm run export:all
+      - run: npm run prebuild:check
 
-      - name: Run tests
-        run: swift test
+  wayland:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wayland
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: wayland/package-lock.json
+      - run: npm ci
+      - run: npm run pack:linux
+      - run: test -f dist/linux-unpacked/resources/THIRD_PARTY_NOTICES.md
+      - name: Verify Debian runtime metadata
+        shell: bash
+        run: |
+          deb="$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
+          test -n "$deb"
+          depends="$(dpkg-deb -f "$deb" Depends)"
+          recommends="$(dpkg-deb -f "$deb" Recommends)"
+          grep -Fq 'libgtk-3-0' <<<"$depends"
+          grep -Fq 'libnss3' <<<"$depends"
+          grep -Fq 'xdg-utils' <<<"$depends"
+          grep -Fq 'libsecret-1-0' <<<"$depends"
+          grep -Fq 'libappindicator3-1' <<<"$recommends"

@@ -1,31 +1,28 @@
-.DS_Store
-.build/
-dist/
+# Dependencies and build output
 node_modules/
+dist/
+build/
+.expo/
+.expo-shared/
+web-build/
+coverage/
 *.log
-.agents/worktrees/
-.agents/scheduled_tasks.lock
 
-# Local environment files
+# Native/generated projects
+mobile/android/
+mobile/ios/
+wayland/out/
+wayland/release/
+
+# Local environment and credentials
 .env
 .env.*
-
-# Signing and notarization material
-*.p12
-*.pem
+!.env.example
+*.local
 *.key
-*.cer
-*.certSigningRequest
-*.mobileprovision
-*.provisionprofile
+*.pem
 
-# Build and release artifacts
-*.dmg
-*.app
-*.xcarchive
-*.xcresult
-.build-test/
-
-# Local appcast / Sparkle feed output
-feed/
-appcast.xml
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/

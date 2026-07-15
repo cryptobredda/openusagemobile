@@ -1,0 +1,109 @@
+{
+  "name": "pulsequota-wayland",
+  "version": "0.1.0",
+  "description": "Unofficial Wayland-native AI subscription usage monitor",
+  "author": {
+    "name": "PulseQuota contributors",
+    "email": "pulsequota-wayland@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/cryptobredda/openusagemobile",
+  "desktopName": "pulsequota-wayland.desktop",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run test",
+    "build": "npm run typecheck && npm run test && electron-vite build",
+    "pack:dir": "npm run build && electron-builder --dir",
+    "pack:linux": "npm run build && electron-builder --linux AppImage deb",
+    "pack:rpm": "npm run build && electron-builder --linux rpm"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource/fraunces": "^5.2.9",
+    "lucide-react": "^1.24.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "yaml": "^2.8.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^43.1.1",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^5.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.6",
+    "vitest": "^4.1.10"
+  },
+  "build": {
+    "appId": "dev.pulsequota.wayland",
+    "productName": "PulseQuota Wayland",
+    "artifactName": "PulseQuota-Wayland-${version}-${arch}.${ext}",
+    "asar": true,
+    "files": [
+      "out/**/*",
+      "package.json",
+      "README.md",
+      "SECURITY.md",
+      "ATTRIBUTION.md",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Utility",
+      "executableName": "pulsequota-wayland",
+      "syncDesktopName": true,
+      "maintainer": "PulseQuota contributors <pulsequota-wayland@users.noreply.github.com>",
+      "icon": "resources/icon.png",
+      "synopsis": "AI subscription usage in your Wayland tray",
+      "description": "Private desktop dashboard and local API for AI subscription quotas.",
+      "desktop": {
+        "entry": {
+          "Name": "PulseQuota Wayland",
+          "Comment": "Check AI subscription limits",
+          "StartupWMClass": "pulsequota-wayland"
+        }
+      }
+    },
+    "rpm": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "(libXtst or libXtst6)",
+        "xdg-utils",
+        "at-spi2-core",
+        "(libuuid or libuuid1)",
+        "libsecret"
+      ]
+    }
+  }
+}

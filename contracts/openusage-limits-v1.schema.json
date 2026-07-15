@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulsequota.local/contracts/openusage-limits-v1.schema.json",
+  "title": "OpenUsage limits v1 envelope",
+  "type": "object",
+  "required": ["schema", "generatedAt", "providers", "errors"],
+  "properties": {
+    "schema": { "const": "openusage.limits.v1" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "providers": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/provider" }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["providerId", "message"],
+        "properties": {
+          "providerId": { "type": "string", "minLength": 1 },
+          "message": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "required": ["displayName", "fetchedAt", "expiresAt", "stale", "resources"],
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1 },
+        "plan": { "type": "string" },
+        "fetchedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "stale": { "type": "boolean" },
+        "resources": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/resource" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "resource": {
+      "oneOf": [
+        { "$ref": "#/$defs/consumption" },
+        { "$ref": "#/$defs/balance" }
+      ]
+    },
+    "sharedResourceFields": {
+      "type": "object",
+      "properties": {
+        "unit": { "type": "string", "minLength": 1 },
+        "resetsAt": { "type": "string", "format": "date-time" },
+        "windowSeconds": { "type": "number", "minimum": 0 },
+        "estimated": { "type": "boolean" },
+        "expiresAt": {
+          "type": "array",
+          "items": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "consumption": {
+      "allOf": [
+        { "$ref": "#/$defs/sharedResourceFields" },
+        {
+          "type": "object",
+          "required": ["kind", "unit", "used"],
+          "properties": {
+            "kind": { "const": "consumption" },
+            "used": { "type": "number" },
+            "limit": { "type": "number" },
+            "remaining": { "type": "number" },
+            "utilization": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "balance": {
+      "allOf": [
+        { "$ref": "#/$defs/sharedResourceFields" },
+        {
+          "type": "object",
+          "required": ["kind", "unit", "available"],
+          "properties": {
+            "kind": { "const": "balance" },
+            "available": { "type": "number" }
+          },
+          "additionalProperties": true
+        }
+      ]
+    }
+  }
+}
